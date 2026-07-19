@@ -1,6 +1,6 @@
 module github.com/scottlaird/netboxlib
 
-go 1.18
+go 1.26
 
 require github.com/netbox-community/go-netbox/v3 v3.4.5
 

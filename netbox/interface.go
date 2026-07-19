@@ -18,7 +18,7 @@ type Interface struct {
 	CableEnd                    string
 	ConnectedEndpoints          []string
 	ConnectedEndpointsReachable bool // why is it a bool when ConnectedEndpoints is a list?
-	CustomFields                map[string]interface{}
+	CustomFields                map[string]any
 	Description                 string
 	DeviceID                    int64
 	Display                     string
@@ -81,7 +81,7 @@ func (ints Interfaces) ForDeviceID(id int64) Interfaces {
 func dcimInterfaceToInterface(i *models.Interface) (*Interface, error) {
 	in := &Interface{
 		CableEnd:                    i.CableEnd,
-		CustomFields:                make(map[string]interface{}),
+		CustomFields:                make(map[string]any),
 		ConnectedEndpoints:          []string{},
 		ConnectedEndpointsReachable: Bool(i.ConnectedEndpointsReachable),
 		Description:                 i.Description,
