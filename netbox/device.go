@@ -13,7 +13,7 @@ import (
 // Go types to make it easier to work with the subset that I care
 // about.
 type Device struct {
-	CustomFields       map[string]interface{}
+	CustomFields       map[string]any
 	DeviceRole         string          // DeviceRole.Name
 	DeviceType         string          // DeviceType.Model
 	DeviceManufacturer string          // DeviceType.Manufacturer.Name
@@ -33,7 +33,7 @@ type Devices []*Device
 
 func dcimDeviceToDevice(dev *models.DeviceWithConfigContext) (*Device, error) {
 	d := &Device{
-		CustomFields: make(map[string]interface{}),
+		CustomFields: make(map[string]any),
 		Display:      dev.Display,
 		ID:           dev.ID,
 		Name:         *dev.Name,
