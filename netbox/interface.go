@@ -146,13 +146,20 @@ func ListInterfaces(c *client.NetBoxAPI) (Interfaces, error) {
 	r := dcim.NewDcimInterfacesListParams()
 	r.Limit = &limit
 
-	rs, err := c.Dcim.DcimInterfacesList(r, nil)
+	results, err := listAll(func(offset int64) ([]*models.Interface, *int64, error) {
+		r.Offset = &offset
+		rs, err := c.Dcim.DcimInterfacesList(r, nil)
+		if err != nil {
+			return nil, nil, err
+		}
+		return rs.Payload.Results, rs.Payload.Count, nil
+	})
 	if err != nil {
 		return nil, fmt.Errorf("Unable to call DcimInterfacesList: %v", err)
 	}
 
-	ifs := make([]*Interface, len(rs.Payload.Results))
-	for i, result := range rs.Payload.Results {
+	ifs := make([]*Interface, len(results))
+	for i, result := range results {
 		in, err := dcimInterfaceToInterface(result)
 		if err != nil {
 			return nil, fmt.Errorf("Unable to convert dcim.Interface to netbox.Interface: %v", err)

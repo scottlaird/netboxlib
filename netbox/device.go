@@ -87,13 +87,20 @@ func ListDevices(c *client.NetBoxAPI) (Devices, error) {
 	r := dcim.NewDcimDevicesListParams()
 	r.Limit = &limit
 
-	rs, err := c.Dcim.DcimDevicesList(r, nil)
+	results, err := listAll(func(offset int64) ([]*models.DeviceWithConfigContext, *int64, error) {
+		r.Offset = &offset
+		rs, err := c.Dcim.DcimDevicesList(r, nil)
+		if err != nil {
+			return nil, nil, err
+		}
+		return rs.Payload.Results, rs.Payload.Count, nil
+	})
 	if err != nil {
 		return nil, err
 	}
 
-	devs := make(Devices, len(rs.Payload.Results))
-	for i, result := range rs.Payload.Results {
+	devs := make(Devices, len(results))
+	for i, result := range results {
 		d, err := dcimDeviceToDevice(result)
 		if err != nil {
 			return nil, err
