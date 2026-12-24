@@ -77,13 +77,20 @@ func ListIPRanges(c *client.NetBoxAPI) (IPRanges, error) {
 	r := ipam.NewIpamIPRangesListParams()
 	r.Limit = &limit
 
-	rs, err := c.Ipam.IpamIPRangesList(r, nil)
+	results, err := listAll(func(offset int64) ([]*models.IPRange, *int64, error) {
+		r.Offset = &offset
+		rs, err := c.Ipam.IpamIPRangesList(r, nil)
+		if err != nil {
+			return nil, nil, err
+		}
+		return rs.Payload.Results, rs.Payload.Count, nil
+	})
 	if err != nil {
 		return nil, err
 	}
 
-	ranges := make(IPRanges, len(rs.Payload.Results))
-	for i, result := range rs.Payload.Results {
+	ranges := make(IPRanges, len(results))
+	for i, result := range results {
 		r, err := ipamRangeToIPRange(result)
 		if err != nil {
 			return nil, err

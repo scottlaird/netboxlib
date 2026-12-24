@@ -59,13 +59,20 @@ func ListIPPrefixes(c *client.NetBoxAPI) (IPPrefixes, error) {
 	r := ipam.NewIpamPrefixesListParams()
 	r.Limit = &limit
 
-	rs, err := c.Ipam.IpamPrefixesList(r, nil)
+	results, err := listAll(func(offset int64) ([]*models.Prefix, *int64, error) {
+		r.Offset = &offset
+		rs, err := c.Ipam.IpamPrefixesList(r, nil)
+		if err != nil {
+			return nil, nil, err
+		}
+		return rs.Payload.Results, rs.Payload.Count, nil
+	})
 	if err != nil {
 		return nil, err
 	}
 
-	ips := make(IPPrefixes, len(rs.Payload.Results))
-	for i, result := range rs.Payload.Results {
+	ips := make(IPPrefixes, len(results))
+	for i, result := range results {
 		ip, err := ipamPrefixToIPPrefix(result)
 		if err != nil {
 			return nil, err

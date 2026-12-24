@@ -94,13 +94,20 @@ func ListIPAddrs(c *client.NetBoxAPI) (IPAddrs, error) {
 	r := ipam.NewIpamIPAddressesListParams()
 	r.Limit = &limit
 
-	rs, err := c.Ipam.IpamIPAddressesList(r, nil)
+	results, err := listAll(func(offset int64) ([]*models.IPAddress, *int64, error) {
+		r.Offset = &offset
+		rs, err := c.Ipam.IpamIPAddressesList(r, nil)
+		if err != nil {
+			return nil, nil, err
+		}
+		return rs.Payload.Results, rs.Payload.Count, nil
+	})
 	if err != nil {
 		return nil, err
 	}
 
-	ips := make(IPAddrs, len(rs.Payload.Results))
-	for i, result := range rs.Payload.Results {
+	ips := make(IPAddrs, len(results))
+	for i, result := range results {
 		ip, err := ipamAddressToIPAddr(result)
 		if err != nil {
 			return nil, err
